@@ -1,0 +1,860 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Human or Machine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: a friendly game-show stage. A face-off hero (Human vs Machine characters) opens the
+   page; every round is one rounded card with chunky, pressable answer buttons. Mint ground
+   with soft color blobs. Human = tangerine, Machine = cobalt, sunshine yellow = "go" buttons. */
+:root {
+  --bg: #E7F6EF;
+  --blob-a: rgba(255, 201, 51, .50);
+  --blob-b: rgba(47, 111, 237, .20);
+  --blob-c: rgba(242, 112, 26, .22);
+  --surface: #FFFFFF;
+  --ink: #1B2433;
+  --muted: #5A6779;
+  --line: #C3D6CE;
+  --line-strong: #9FB9AE;
+  --edge: #1B2433;
+  --sun: #FFC933;
+  --sun-soft: #FFF0BD;
+  --on-sun: #1B2433;
+  --human: #F2701A;
+  --human-soft: #FFE5D0;
+  --human-ink: #B04505;
+  --ai: #2F6FED;
+  --ai-soft: #DBE7FF;
+  --ai-ink: #1F4FB8;
+  --good: #167A45;
+  --good-soft: #D3F4E1;
+  --bad: #C23332;
+  --bad-soft: #FFDCDA;
+  --soft-shadow: 0 14px 34px rgba(27, 36, 51, .10);
+  --font-display: "Fredoka", "Avenir Next Rounded", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1A22;
+    --blob-a: rgba(255, 201, 51, .16);
+    --blob-b: rgba(79, 140, 255, .22);
+    --blob-c: rgba(255, 140, 70, .14);
+    --surface: #182630;
+    --ink: #F2F6FA;
+    --muted: #9FB2C2;
+    --line: #2D4150;
+    --line-strong: #47617A;
+    --edge: #05090D;
+    --sun: #FFD04D;
+    --sun-soft: #3D3412;
+    --human: #FF9A52;
+    --human-soft: #3A2312;
+    --human-ink: #FFA566;
+    --ai: #6F9BFF;
+    --ai-soft: #16294F;
+    --ai-ink: #92B3FF;
+    --good: #4CD98B;
+    --good-soft: #123A27;
+    --bad: #FF7A78;
+    --bad-soft: #44201F;
+    --soft-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1A22;
+  --blob-a: rgba(255, 201, 51, .16);
+  --blob-b: rgba(79, 140, 255, .22);
+  --blob-c: rgba(255, 140, 70, .14);
+  --surface: #182630;
+  --ink: #F2F6FA;
+  --muted: #9FB2C2;
+  --line: #2D4150;
+  --line-strong: #47617A;
+  --edge: #05090D;
+  --sun: #FFD04D;
+  --sun-soft: #3D3412;
+  --human: #FF9A52;
+  --human-soft: #3A2312;
+  --human-ink: #FFA566;
+  --ai: #6F9BFF;
+  --ai-soft: #16294F;
+  --ai-ink: #92B3FF;
+  --good: #4CD98B;
+  --good-soft: #123A27;
+  --bad: #FF7A78;
+  --bad-soft: #44201F;
+  --soft-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--blob-a) 0, transparent 40%),
+    radial-gradient(circle at 100% 18%, var(--blob-b) 0, transparent 36%),
+    radial-gradient(circle at 78% 100%, var(--blob-c) 0, transparent 42%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding-block: clamp(14px, 3vw, 34px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1060px; margin: 0 auto; display: grid; gap: clamp(14px, 2.4vw, 24px); }
+svg { display: block; }
+
+/* header */
+.top { display: grid; gap: 14px; }
+.topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: .005em; }
+.brand .or { color: var(--muted); font-weight: 500; }
+.brand .h { color: var(--human-ink); }
+.brand .m { color: var(--ai-ink); }
+.mini { width: 38px; flex: none; }
+.mini svg, .avatar svg, .mascot svg { width: 100%; height: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-weight: 800;
+  font-size: .88rem;
+  white-space: nowrap;
+}
+.chip b { font-family: var(--font-display); font-weight: 700; font-size: 1.05em; }
+.segs { display: flex; gap: 6px; }
+.seg { flex: 1; height: 12px; border-radius: 6px; background: var(--line); transition: background-color .2s; }
+.seg.now { background: var(--sun); }
+.seg.ok { background: var(--good); }
+.seg.miss { background: var(--bad); }
+
+/* cards */
+.card {
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: var(--soft-shadow);
+  padding: clamp(20px, 3.6vw, 42px);
+  display: grid;
+  gap: clamp(16px, 2.4vw, 26px);
+  min-width: 0;
+}
+.eyebrow {
+  font-weight: 800;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  color: var(--muted);
+}
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
+h2 { font-size: clamp(1.7rem, 4.2vw, 2.9rem); }
+.lede { font-size: clamp(1.05rem, 1.7vw, 1.3rem); color: var(--muted); max-width: 54ch; margin: 0; }
+.prompt {
+  display: inline-block;
+  justify-self: start;
+  background: var(--sun-soft);
+  border-radius: 16px 16px 16px 4px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  max-width: 100%;
+}
+.prompt b { font-weight: 800; }
+
+/* hero */
+.hero { text-align: center; justify-items: center; padding-block: clamp(26px, 5vw, 56px); }
+.faceoff { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
+.mascot { width: clamp(100px, 22vw, 180px); }
+.vs {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+  background: var(--sun);
+  color: var(--on-sun);
+  width: clamp(48px, 9vw, 68px);
+  height: clamp(48px, 9vw, 68px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  box-shadow: 0 4px 0 var(--edge);
+  flex: none;
+}
+.hero .lede { margin-inline: auto; }
+.hero .eyebrow { margin-top: 4px; }
+
+/* modes */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; width: 100%; text-align: left; margin-top: 6px; }
+.mode {
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface);
+  border: 3px solid var(--line);
+  box-shadow: 0 6px 0 var(--line);
+  border-radius: 22px;
+  padding: clamp(16px, 2.4vw, 26px);
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.mode:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 9px 0 var(--ink); }
+.mode:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.mode-tag {
+  justify-self: start;
+  font-weight: 800;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+.mode:nth-child(1) .mode-tag { background: var(--human-soft); color: var(--human-ink); }
+.mode:nth-child(2) .mode-tag { background: var(--ai-soft); color: var(--ai-ink); }
+.mode strong { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; line-height: 1.1; }
+.mode .desc { color: var(--muted); font-weight: 600; }
+.mode .go { font-weight: 800; color: var(--ink); margin-top: 4px; }
+
+/* choices */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; padding-bottom: 6px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; padding-bottom: 6px; }
+.choice {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface);
+  border: 3px solid var(--line);
+  box-shadow: 0 6px 0 var(--line);
+  border-radius: 22px;
+  padding: clamp(16px, 2.2vw, 24px);
+  cursor: pointer;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  transition: transform .12s, box-shadow .12s, border-color .12s, background-color .12s;
+}
+.choice:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 9px 0 var(--ink); }
+.choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.choice:disabled { cursor: default; color: var(--ink); }
+.btn:focus-visible, .choice:focus-visible, .mode:focus-visible { outline: 4px solid var(--ai); outline-offset: 3px; }
+.chead { display: flex; align-items: center; gap: 12px; min-height: 44px; flex-wrap: wrap; }
+.badge {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  flex: none;
+}
+.avatar { width: 48px; flex: none; }
+.state { display: grid; gap: 4px; justify-items: start; }
+.tag { font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .09em; }
+.you {
+  font-weight: 800;
+  font-size: .72rem;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+.copy { font-size: clamp(1.1rem, 1.9vw, 1.5rem); line-height: 1.4; overflow-wrap: anywhere; font-weight: 700; }
+.opt-text { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.2; }
+.choice.is-ai { border-color: var(--ai); background: var(--ai-soft); box-shadow: 0 6px 0 var(--ai); }
+.choice.is-ai .tag { color: var(--ai-ink); }
+.choice.is-human { border-color: var(--human); background: var(--human-soft); box-shadow: 0 6px 0 var(--human); }
+.choice.is-human .tag { color: var(--human-ink); }
+.choice.is-right { border-color: var(--good); background: var(--good-soft); box-shadow: 0 6px 0 var(--good); }
+.choice.is-right .tag { color: var(--good); }
+.choice.is-wrong { border-color: var(--bad); background: var(--bad-soft); box-shadow: 0 6px 0 var(--bad); }
+.choice.is-wrong .tag { color: var(--bad); }
+.choice.dim { opacity: .55; }
+.mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.mark svg { width: 24px; height: 24px; }
+.mark.yes { background: var(--good); color: var(--surface); }
+.mark.no { background: var(--bad); color: var(--surface); }
+
+/* feedback */
+.feedback { border-radius: 22px; padding: clamp(16px, 2.4vw, 26px); display: grid; gap: 14px; justify-items: start; }
+.feedback.ok { background: var(--good-soft); }
+.feedback.miss { background: var(--sun-soft); }
+.feedback.plain { background: var(--sun-soft); }
+.vrow { display: flex; align-items: center; gap: 12px; }
+.verdict { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.05; }
+.note { margin: 0; max-width: 64ch; font-size: clamp(1.02rem, 1.5vw, 1.2rem); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  background: var(--sun);
+  color: var(--on-sun);
+  border: 3px solid var(--edge);
+  box-shadow: 0 5px 0 var(--edge);
+  border-radius: 16px;
+  padding: 11px 26px;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--edge); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+.btn.alt { background: var(--surface); color: var(--ink); border-color: var(--line-strong); box-shadow: 0 5px 0 var(--line-strong); }
+.btn.alt:hover { border-color: var(--ink); box-shadow: 0 7px 0 var(--ink); }
+.btn.alt:active { box-shadow: 0 1px 0 var(--ink); }
+.hint { margin: 0; color: var(--muted); font-size: 1rem; }
+.hint kbd {
+  font-family: var(--font-display);
+  font-weight: 600;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 0 8px;
+}
+
+/* end */
+.score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(4rem, 14vw, 8rem);
+  line-height: .9;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.score small { font-size: .4em; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+.endtop { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
+.endtop .mascot { width: clamp(90px, 16vw, 140px); }
+.versus { display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; }
+.versus .side { display: flex; align-items: center; gap: 14px; }
+.versus .side .score.h { color: var(--human-ink); }
+.versus .side .score.m { color: var(--ai-ink); }
+.versus .mini { width: 56px; }
+.foot { font-size: .86rem; color: var(--muted); margin: 0 auto; max-width: 80ch; text-align: center; }
+
+/* confetti */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: 10px; height: 16px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: fall var(--t, 2s) cubic-bezier(.3, .6, .4, 1) var(--d, 0s) forwards;
+}
+@keyframes fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--r, 540deg)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  .bob.late { animation-delay: -1.3s; }
+  .pop { animation: pop .4s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pop { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ---------- Question pool ----------
+   Every new game draws ROUNDS questions at random from these two lists and avoids
+   anything already seen on this device until a list runs out.
+   SPOTS:  the same prompt answered by a human and by an AI (sides are shuffled each game).
+   TRIVIA: options[0] is the correct answer (options are shuffled each game). */
+var ROUNDS = 10, SPOT_ROUNDS = 6, TRIVIA_ROUNDS = 4;
+
+var SPOTS = [
+  { ask: "Both were asked to describe a Monday morning.",
+    human: "Woke up at 6:40, hit snooze until 7:15, spilled coffee on the one clean shirt. Monday, you absolute menace.",
+    ai: "Monday mornings offer a chance to reset, reflect, and embrace the week ahead with renewed energy and purpose.",
+    note: "Upbeat and polished, and it could describe any Monday anywhere. The human version has a specific shirt, a specific snooze time and a grudge." },
+  { ask: "Both were asked to explain why they're late to a meeting.",
+    human: "so sorry!! my cat sat on my keys and I refused to move her. 10 mins out",
+    ai: "Apologies for the delay! Traffic was heavier than expected, and I value everyone's time. Thank you for your patience and understanding.",
+    note: "Three tidy ideas, a thank-you, and no cat. Real excuses tend to be stranger and less polite." },
+  { ask: "Both were asked to review a pizza place.",
+    human: "The crust had a burnt bubble the size of my fist and I fought my brother for it. 10/10, would fight again.",
+    ai: "Great atmosphere, friendly staff, and a delicious variety of toppings. The crust was perfectly crisp. Highly recommend for families and groups alike!",
+    note: "Praise spread evenly across atmosphere, staff and toppings. People remember one odd detail. Models tend to list categories." },
+  { ask: "Both were asked for two lines about the sea.",
+    human: "Sea smells like wet dog and pennies. I love it anyway.",
+    ai: "The ocean whispers secrets old, in waves of silver, blue, and gold.",
+    note: "It rhymes on the first try and reaches for whispers, silver and gold. The human line smells like a real beach." },
+  { ask: "Both were asked to write an out-of-office reply.",
+    human: "Out until Monday. If it's urgent, email Priya. If it's not urgent, it can wait, like me.",
+    ai: "Thank you for reaching out! I am currently away from the office, recharging and returning on Monday. I look forward to connecting with you then.",
+    note: "Cheerful, complete, and a little too keen on connecting. The human reply tells you exactly who to bother." },
+  { ask: "Both were asked to open an event with a short welcome.",
+    human: "Hi all. Food's coming in ten minutes, the speeches are shorter than you fear, and the bar is right behind you.",
+    ai: "Welcome, everyone! We are thrilled to gather together in celebration of connection, community, and shared experiences. Let's make tonight unforgettable!",
+    note: "Three abstract nouns and an exclamation mark. Hosts who have actually met the caterer mention the food." },
+  { ask: "Both were asked to describe their daily commute.",
+    human: "Forty minutes on the 12 bus with a stranger's elbow in my ribs. Somebody was eating boiled eggs at 8am. I have thoughts.",
+    ai: "My commute is a peaceful opportunity to unwind, enjoy my favorite music, and prepare mentally for the day ahead.",
+    note: "Peaceful, productive and completely eggless. Real commutes come with a smell." },
+  { ask: "Both were asked to write a birthday message to a coworker.",
+    human: "Happy birthday Dan! Cake in the kitchen at 3. Please don't make me sing.",
+    ai: "Wishing you a wonderful birthday filled with joy, laughter, and unforgettable moments! Thank you for everything you do.",
+    note: "Warm and general, and it could go to anyone. The human one has a time, a place and a plea." },
+  { ask: "Both were asked to describe their dog.",
+    human: "Biscuit weighs 9kg, believes she weighs 90, and has been barking at the same tree since 2021.",
+    ai: "My dog is a loyal companion who brings endless joy, boundless energy, and unconditional love to our home.",
+    note: "Loyal, joyful, unconditional: the greatest hits. Biscuit has a weight and a feud." },
+  { ask: "Both were asked for advice on learning to cook.",
+    human: "Burn the first batch of garlic, cry a little, cook the second batch. That's the whole course.",
+    ai: "Learning to cook is a journey. Start with simple recipes, be patient with yourself, and enjoy the process of discovery.",
+    note: "A journey! When advice calls something a journey, check for a robot." },
+  { ask: "Both were asked to describe a rainy day.",
+    human: "It's pouring, my sock is wet, and the umbrella flipped inside out outside the bakery. Still bought two croissants.",
+    ai: "Rainy days invite us to slow down, savor a warm cup of tea, and find cozy comfort in the quiet rhythm of the rain.",
+    note: "Cozy and calm. The human one has a wet sock and a bakery, which is where the truth usually hides." },
+  { ask: "Both were asked to write a product description for a water bottle.",
+    human: "Holds 1 litre. Dents if you drop it. Keeps ice for most of a day, which is longer than my phone lasts.",
+    ai: "Crafted with premium materials, this innovative bottle seamlessly combines style and functionality to elevate your hydration experience.",
+    note: "Seamlessly elevating your experience is product-page autopilot. The human one admits it dents." },
+  { ask: "Both were asked to decline an invitation to a party.",
+    human: "Can't make it, sorry. Have a hot date with my couch and a documentary about bridges.",
+    ai: "Thank you so much for the invitation! Unfortunately, I won't be able to attend, but I hope you have a fantastic time.",
+    note: "Gracious, complete and slightly stiff. Nobody mentioned the bridges." },
+  { ask: "Both were asked to describe their hometown.",
+    human: "Two traffic lights, one great bakery, and an uncle who knows everyone's business before they do.",
+    ai: "My hometown is a charming blend of tradition and modernity, where warm community spirit shines in every corner.",
+    note: "A charming blend of tradition and modernity could describe a thousand towns." },
+  { ask: "Both were asked about their first day at a new job.",
+    human: "Spent twenty minutes finding the toilets and forty pretending I understood the acronyms.",
+    ai: "My first day was an exciting opportunity to meet wonderful colleagues, learn new skills, and embrace new challenges.",
+    note: "Exciting opportunities and wonderful colleagues. The human one found the toilets." },
+  { ask: "Both were asked to write a line in a travel diary.",
+    human: "Missed the train, ate a pastry the size of my head on the platform, caught the next one. Best mistake of the trip.",
+    ai: "Exploring new destinations opens our eyes to diverse cultures, breathtaking landscapes, and unforgettable memories.",
+    note: "Diverse cultures and breathtaking landscapes, with no train and no pastry." },
+  { ask: "Both were asked to review a movie.",
+    human: "Two hours of explosions and I still fell asleep. My popcorn was more exciting. 2 stars, one for the popcorn.",
+    ai: "A captivating cinematic experience with stunning visuals, compelling performances, and a heartfelt story that resonates deeply.",
+    note: "Captivating, stunning, compelling, heartfelt. Four adjectives and no popcorn." },
+  { ask: "Both were asked to give a short wedding toast.",
+    human: "I've known Sam since he ate crayons. Somehow he found someone who loves him anyway. Cheers!",
+    ai: "Today we celebrate love, commitment, and the beautiful journey two souls are embarking on together. Cheers to a lifetime of happiness!",
+    note: "Beautiful, safe and generic. The human toast has crayons." },
+  { ask: "Both were asked what coffee tastes like.",
+    human: "First sip tastes like burnt toast. Second sip I'm a person again.",
+    ai: "Coffee is a rich and aromatic beverage that awakens the senses and brings people together in moments of warmth and connection.",
+    note: "Reads like an encyclopedia entry with feelings. The human one is a mood." },
+  { ask: "Both were asked why they're tired today.",
+    human: "Neighbour's dog barked from 3 to 5am. Today I am powered by spite and toast.",
+    ai: "I've had a busy week and haven't been getting enough rest, but I'm staying positive and focusing on self-care.",
+    note: "Positive, balanced and focused on self-care. Humans blame the neighbour's dog." },
+  { ask: "Both were asked for a thought about exercise.",
+    human: "Went for a run. Ran for four minutes. Walked home feeling like a legend.",
+    ai: "Regular exercise strengthens both body and mind. Consistency and small steps are the keys to long-term success.",
+    note: "Sensible, motivational and impersonal. The human one has a number and a victory lap." },
+  { ask: "Both were asked to describe the moon tonight.",
+    human: "Looked huge tonight, orange, like someone left a lamp on over the fence.",
+    ai: "The moon shines gracefully in the night sky, a timeless symbol of mystery, beauty, and quiet wonder.",
+    note: "A timeless symbol of mystery. The human one noticed the fence." },
+  { ask: "Both were asked to write a sign for a bakery window.",
+    human: "Fresh bread at 7. Sold out by 9. Don't be late.",
+    ai: "Indulge in our freshly baked artisanal breads, lovingly crafted each morning with passion and the finest ingredients.",
+    note: "Lovingly crafted with passion. The human sign is short because it's busy." },
+  { ask: "Both were asked to complain about the wifi.",
+    human: "wifi is out again. have tried turning it off and on, begging, and holding the router up to the window.",
+    ai: "I'm experiencing connectivity issues with my internet service and would appreciate assistance in resolving the problem promptly.",
+    note: "Polite and professional, even while the internet is down. Humans beg the router." }
+];
+
+var TRIVIA = [
+  { q: "Which machine beat world chess champion Garry Kasparov in a 1997 match?",
+    options: ["Deep Blue", "Watson", "AlphaGo", "Stockfish"],
+    note: "IBM's Deep Blue won the six-game match 3.5 to 2.5. Kasparov had beaten an earlier version the year before." },
+  { q: "Which IBM system beat two human champions on Jeopardy! in 2011?",
+    options: ["Watson", "Deep Blue", "Siri", "Alexa"],
+    note: "Watson beat Ken Jennings and Brad Rutter. Jennings added a joke to his final answer welcoming our new computer overlords." },
+  { q: "In what year did a workshop at Dartmouth give \"artificial intelligence\" its name?",
+    options: ["1956", "1972", "1989", "2011"],
+    note: "John McCarthy proposed the term for the 1956 Dartmouth summer workshop. The field is older than most people in the room." },
+  { q: "The 1960s chatbot ELIZA, which people confided in, was built at which institution?",
+    options: ["MIT", "Stanford", "Oxford", "Bell Labs"],
+    note: "Joseph Weizenbaum built ELIZA at MIT. He was startled by how attached people became to a program that mostly rephrased their own sentences." },
+  { q: "Which board game did AlphaGo beat champion Lee Sedol at in 2016?",
+    options: ["Go", "Chess", "Shogi", "Backgammon"],
+    note: "AlphaGo won the five-game match 4 to 1 in Seoul. Go has far too many positions to solve by brute force." },
+  { q: "In ChatGPT, what does the T in GPT stand for?",
+    options: ["Transformer", "Turing", "Tensor", "Text"],
+    note: "GPT means Generative Pre-trained Transformer. The transformer design was introduced in 2017." },
+  { q: "The word \"robot\" comes from a Czech word meaning what?",
+    options: ["Forced labour", "Iron man", "Clockwork", "Helper"],
+    note: "Karel Capek's play R.U.R. brought the word into English. It comes from the Czech robota, meaning forced labour." },
+  { q: "In the film 2001: A Space Odyssey, what is the spaceship's computer called?",
+    options: ["HAL 9000", "Skynet", "WOPR", "Jarvis"],
+    note: "HAL 9000 politely refuses to open the pod bay doors. The film came out in 1968." },
+  { q: "Who proposed the \"imitation game\" as a test of machine intelligence in 1950?",
+    options: ["Alan Turing", "John McCarthy", "Ada Lovelace", "Claude Shannon"],
+    note: "Alan Turing described it in his paper Computing Machinery and Intelligence. We now call it the Turing test." },
+  { q: "Which voice assistant did Apple launch on the iPhone 4S in 2011?",
+    options: ["Siri", "Alexa", "Cortana", "Bixby"],
+    note: "Siri arrived in 2011. Amazon's Alexa followed in 2014." },
+  { q: "What is a CAPTCHA trying to tell apart?",
+    options: ["Humans from computers", "Cats from dogs", "Real news from fake news", "Fast from slow connections"],
+    note: "CAPTCHA stands for Completely Automated Public Turing test to tell Computers and Humans Apart." },
+  { q: "What is the name of Boston Dynamics' famous four-legged robot?",
+    options: ["Spot", "Atlas", "Rex", "Fido"],
+    note: "Spot is the robot dog. Atlas is the company's humanoid that does backflips." },
+  { q: "The Roomba robot vacuum is made by which company?",
+    options: ["iRobot", "Dyson", "Samsung", "Philips"],
+    note: "iRobot launched the Roomba in 2002. The company was founded by robotics researchers from MIT." },
+  { q: "Which humanoid robot was granted citizenship by Saudi Arabia in 2017?",
+    options: ["Sophia", "Atlas", "ASIMO", "Pepper"],
+    note: "Sophia got the headlines. Many people saw it as a publicity stunt." },
+  { q: "Who wrote the Three Laws of Robotics?",
+    options: ["Isaac Asimov", "Arthur C. Clarke", "Philip K. Dick", "Ray Bradbury"],
+    note: "Isaac Asimov introduced the laws in a 1942 short story. The first law says a robot may not harm a human." },
+  { q: "The programming language Python is named after what?",
+    options: ["Monty Python", "A snake", "A Greek myth", "The creator's pet"],
+    note: "Guido van Rossum named it after the comedy group Monty Python's Flying Circus, not the snake." }
+];
+
+/* ---------- Picking a fresh game ---------- */
+var QUESTIONS = [];
+var SEEN_KEY = "human-or-machine-seen";
+var seen = {};
+try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch (e) { seen = {}; }
+function saveSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {} }
+
+function shuffle(arr) {
+  for (var k = arr.length - 1; k > 0; k--) {
+    var j = Math.floor(Math.random() * (k + 1));
+    var t = arr[k]; arr[k] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+/* Choose n ids of one kind, preferring ones not seen yet. When fewer than n are
+   unseen, take what is left, then reset that kind and fill up from the rest. */
+function pickKind(prefix, count, n) {
+  var all = [];
+  for (var k = 0; k < count; k++) all.push(prefix + k);
+  var fresh = shuffle(all.filter(function (id) { return !seen[id]; }));
+  var out = fresh.slice(0, n);
+  if (out.length < n) {
+    all.forEach(function (id) { delete seen[id]; });
+    var rest = shuffle(all.filter(function (id) { return out.indexOf(id) < 0; }));
+    out = out.concat(rest.slice(0, n - out.length));
+  }
+  out.forEach(function (id) { seen[id] = true; });
+  return out;
+}
+
+function buildGame() {
+  var ids = pickKind("s", SPOTS.length, SPOT_ROUNDS).concat(pickKind("t", TRIVIA.length, ROUNDS - SPOT_ROUNDS));
+  saveSeen();
+  shuffle(ids);
+  return ids.map(function (id) {
+    var n = parseInt(id.slice(1), 10);
+    if (id.charAt(0) === "s") {
+      var s = SPOTS[n], aiFirst = Math.random() < 0.5;
+      return { kind: "spot", ask: s.ask, a: aiFirst ? s.ai : s.human, b: aiFirst ? s.human : s.ai, ai: aiFirst ? "a" : "b", note: s.note };
+    }
+    var t = TRIVIA[n];
+    var opts = shuffle(t.options.map(function (text, idx) { return { text: text, right: idx === 0 }; }));
+    return {
+      kind: "trivia", q: t.q, note: t.note,
+      options: opts.map(function (o) { return o.text; }),
+      answer: opts.findIndex(function (o) { return o.right; })
+    };
+  });
+}
+
+var S = { screen: "start", mode: "solo", i: 0, picked: null, revealed: false, results: [] };
+var app = document.getElementById("app");
+var LETTERS = ["A", "B", "C", "D"];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/* ---------- characters ---------- */
+function humanSvg() {
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+    '<path d="M46 32 C50 17 64 16 67 29 C74 21 87 26 82 38" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="60" cy="70" r="40" fill="var(--human)"/>' +
+    '<circle cx="39" cy="80" r="6" fill="#fff" opacity=".35"/><circle cx="81" cy="80" r="6" fill="#fff" opacity=".35"/>' +
+    '<circle cx="46" cy="62" r="7" fill="#fff"/><circle cx="74" cy="62" r="7" fill="#fff"/>' +
+    '<circle cx="47.5" cy="63" r="3.5" fill="#1B2433"/><circle cx="75.5" cy="63" r="3.5" fill="#1B2433"/>' +
+    '<path d="M44 82 Q60 98 76 82" fill="none" stroke="#1B2433" stroke-width="5" stroke-linecap="round"/>' +
+    "</svg>";
+}
+function robotSvg() {
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+    '<line x1="60" y1="16" x2="60" y2="32" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="60" cy="13" r="8" fill="var(--sun)"/>' +
+    '<rect x="10" y="56" width="12" height="24" rx="6" fill="var(--ai)"/><rect x="98" y="56" width="12" height="24" rx="6" fill="var(--ai)"/>' +
+    '<rect x="20" y="32" width="80" height="76" rx="24" fill="var(--ai)"/>' +
+    '<rect x="33" y="50" width="22" height="22" rx="11" fill="#fff"/><rect x="65" y="50" width="22" height="22" rx="11" fill="#fff"/>' +
+    '<circle cx="45" cy="62" r="5" fill="#1B2433"/><circle cx="77" cy="62" r="5" fill="#1B2433"/>' +
+    '<path d="M42 86 Q60 100 78 86" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+    "</svg>";
+}
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+
+/* ---------- confetti ---------- */
+function burst(n) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.getElementById("confetti");
+  var colors = ["var(--sun)", "var(--human)", "var(--ai)", "var(--good)"];
+  for (var k = 0; k < n; k++) {
+    var el = document.createElement("i");
+    el.style.left = (Math.random() * 100) + "%";
+    el.style.background = colors[k % colors.length];
+    el.style.setProperty("--t", (1.6 + Math.random() * 1.2) + "s");
+    el.style.setProperty("--d", (Math.random() * 0.35) + "s");
+    el.style.setProperty("--dx", ((Math.random() - 0.5) * 160) + "px");
+    el.style.setProperty("--r", (360 + Math.random() * 540) + "deg");
+    box.appendChild(el);
+  }
+  setTimeout(function () { box.innerHTML = ""; }, 3400);
+}
+
+/* ---------- views ---------- */
+function header() {
+  var done = S.results.filter(function (r) { return r !== undefined; });
+  var good = S.results.filter(function (r) { return r === true; }).length;
+  var bad = done.length - good;
+  var chips = '<span class="chip">Round <b>' + Math.min(S.i + 1, QUESTIONS.length) + "</b> of " + QUESTIONS.length + "</span>" +
+    (S.mode === "solo"
+      ? '<span class="chip">Score <b>' + good + "</b></span>"
+      : '<span class="chip">Room <b>' + good + '</b> &middot; Machines <b>' + bad + "</b></span>");
+  var segs = "";
+  for (var n = 0; n < QUESTIONS.length; n++) {
+    var cls = "seg";
+    if (S.screen === "q" && n === S.i && S.results[n] === undefined) cls += " now";
+    else if (S.results[n] === true) cls += " ok";
+    else if (S.results[n] === false) cls += " miss";
+    segs += '<div class="' + cls + '"></div>';
+  }
+  return '<div class="top"><div class="topline">' +
+    '<div class="brand"><span class="mini">' + humanSvg() + '</span><span><span class="h">Human</span> <span class="or">or</span> <span class="m">Machine</span></span><span class="mini">' + robotSvg() + "</span></div>" +
+    '<div class="chips">' + chips + "</div></div>" +
+    '<div class="segs" role="img" aria-label="Round ' + Math.min(S.i + 1, QUESTIONS.length) + " of " + QUESTIONS.length + '">' + segs + "</div></div>";
+}
+
+function footer() {
+  return '<p class="foot">The text samples were written for this quiz to imitate each style. The trivia answers are real.</p>';
+}
+
+function startView() {
+  return '<section class="card hero">' +
+    '<div class="faceoff"><div class="mascot bob">' + humanSvg() + '</div><div class="vs">VS</div><div class="mascot bob late">' + robotSvg() + "</div></div>" +
+    '<div class="eyebrow">Warm-up game &middot; ' + ROUNDS + " rounds &middot; fresh questions every game</div>" +
+    "<h1>Human or machine?</h1>" +
+    '<p class="lede">Can you tell who wrote it? Ten quick rounds, zero pressure and plenty of bragging rights.</p>' +
+    '<div class="modes">' +
+    '<button class="mode" data-act="start" data-v="solo"><span class="mode-tag">Solo</span><strong>Play on this device</strong><span class="desc">Tap your answers and keep your own score. Great for a phone or tablet by the door.</span><span class="go">Let&rsquo;s go &rarr;</span></button>' +
+    '<button class="mode" data-act="start" data-v="host"><span class="mode-tag">Group</span><strong>Host the room</strong><span class="desc">Put it on a screen. Guests raise a hand for A or B, you reveal the answer, then the room plays the machines.</span><span class="go">Let&rsquo;s go &rarr;</span></button>' +
+    "</div></section>" + footer();
+}
+
+function questionView() {
+  var q = QUESTIONS[S.i], rv = S.revealed, host = S.mode === "host", isSpot = q.kind === "spot";
+  var html = '<section class="card">';
+  html += '<div class="eyebrow">' + (isSpot ? "Spot the AI" : "Quick question") + "</div>";
+  html += "<h2>" + (isSpot ? "Which one did the AI write?" : esc(q.q)) + "</h2>";
+  if (isSpot) html += '<p class="prompt"><b>The prompt:</b> ' + esc(q.ask) + "</p>";
+
+  if (isSpot) {
+    html += '<div class="pair">';
+    ["a", "b"].forEach(function (k, idx) {
+      var isAi = k === q.ai, cls = "choice", head;
+      if (rv) {
+        cls += isAi ? " is-ai" : " is-human";
+        head = '<span class="avatar pop">' + (isAi ? robotSvg() : humanSvg()) + "</span>" +
+          '<span class="state"><span class="tag">' + (isAi ? "Written by AI" : "Written by a human") + "</span>" +
+          (S.picked === k ? '<span class="you">You picked this</span>' : "") + "</span>";
+      } else {
+        head = '<span class="badge">' + LETTERS[idx] + "</span>";
+      }
+      html += '<button class="' + cls + '" data-act="pick" data-v="' + k + '"' + (rv || host ? " disabled" : "") + ">" +
+        '<span class="chead">' + head + "</span>" +
+        '<span class="copy">' + esc(q[k]) + "</span></button>";
+    });
+    html += "</div>";
+  } else {
+    html += '<div class="opts">';
+    q.options.forEach(function (o, idx) {
+      var cls = "choice", head = '<span class="badge">' + LETTERS[idx] + "</span>";
+      if (rv) {
+        if (idx === q.answer) {
+          cls += " is-right";
+          head = '<span class="mark yes pop">' + CHECK + '</span><span class="state"><span class="tag">Correct</span>' + (S.picked === idx ? '<span class="you">You picked this</span>' : "") + "</span>";
+        } else if (S.picked === idx) {
+          cls += " is-wrong";
+          head = '<span class="mark no pop">' + CROSS + '</span><span class="state"><span class="tag">Not this one</span><span class="you">You picked this</span></span>';
+        } else {
+          cls += " dim";
+        }
+      }
+      html += '<button class="' + cls + '" data-act="pick" data-v="' + idx + '"' + (rv || host ? " disabled" : "") + ">" +
+        '<span class="chead">' + head + "</span>" +
+        '<span class="opt-text">' + esc(o) + "</span></button>";
+    });
+    html += "</div>";
+  }
+
+  var last = S.i === QUESTIONS.length - 1;
+  if (!rv) {
+    if (host) {
+      html += '<div class="feedback plain"><p class="hint">Hands up! Everyone pick ' + (isSpot ? "A or B" : "an answer") + ", then reveal.</p><button class=\"btn js-focus\" data-act=\"reveal\">Reveal the answer</button></div>";
+    } else {
+      html += '<p class="hint">Tap a card or press <kbd>' + (isSpot ? "A" : "A") + "</kbd> " + (isSpot ? "or <kbd>B</kbd>" : "to <kbd>D</kbd>") + ".</p>";
+    }
+  } else {
+    var ok = S.results[S.i] === true;
+    html += '<div class="feedback ' + (host ? "plain" : ok ? "ok" : "miss") + ' pop">';
+    if (!host) {
+      html += '<div class="vrow"><span class="mark ' + (ok ? "yes" : "no") + '">' + (ok ? CHECK : CROSS) + "</span>" +
+        '<div class="verdict">' + (ok ? (isSpot ? "Nice catch!" : "You got it!") : (isSpot ? "The machine fooled you!" : "Not this time!")) + "</div></div>";
+    }
+    html += '<p class="note">' + esc(q.note) + "</p>";
+    if (host) {
+      html += '<p class="hint">How did the room do?</p><div class="row">' +
+        '<button class="btn js-focus" data-act="crowd" data-v="right">Most of the room got it</button>' +
+        '<button class="btn alt" data-act="crowd" data-v="wrong">Most of the room missed it</button></div>';
+    } else {
+      html += '<button class="btn js-focus" data-act="next">' + (last ? "See my result" : "Next round") + " &rarr;</button>";
+    }
+    html += "</div>";
+  }
+  html += "</section>" + footer();
+  return html;
+}
+
+function endView() {
+  var total = QUESTIONS.length;
+  var good = S.results.filter(Boolean).length;
+  var html = '<section class="card">';
+  if (S.mode === "solo") {
+    var title, sub;
+    if (good <= 3) { title = "The robots got you this time!"; sub = "Don't worry, they fool most people."; }
+    else if (good <= 6) { title = "Not bad at all!"; sub = "You've got a decent nose for robot-speak."; }
+    else if (good <= 8) { title = "Human lie detector!"; sub = "Very little slips past you."; }
+    else { title = "Suspiciously good…"; sub = "Are you sure you're not a robot?"; }
+    html += '<div class="endtop"><div class="mascot bob">' + (good >= 7 ? humanSvg() : robotSvg()) + "</div>" +
+      '<div><div class="eyebrow">Your final score</div><div class="score">' + good + "<small> / " + total + "</small></div></div></div>" +
+      "<h2>" + esc(title) + '</h2><p class="lede">' + esc(sub) + "</p>";
+  } else {
+    var machines = total - good;
+    var title2 = good > machines ? "The room wins!" : good === machines ? "It's a dead heat!" : "The machines win this one!";
+    var sub2 = good > machines ? "Humans still have the edge." : good === machines ? "Neither side blinks." : "Better luck next round, humans.";
+    html += '<div class="eyebrow">Final tally</div><div class="versus">' +
+      '<div class="side"><span class="mini">' + humanSvg() + '</span><div><div class="eyebrow">Room</div><div class="score h">' + good + "</div></div></div>" +
+      '<div class="side"><span class="mini">' + robotSvg() + '</span><div><div class="eyebrow">Machines</div><div class="score m">' + machines + "</div></div></div></div>" +
+      "<h2>" + title2 + '</h2><p class="lede">' + sub2 + " The room scores a point for every round most guests got right, and the machines score when they missed.</p>";
+  }
+  html += '<div class="row"><button class="btn js-focus" data-act="start" data-v="' + S.mode + '">Play again</button><button class="btn alt" data-act="menu">Back to start</button></div>';
+  html += "</section>" + footer();
+  return html;
+}
+
+function render(focus) {
+  var body = S.screen === "start" ? startView() : S.screen === "q" ? questionView() : endView();
+  app.innerHTML = (S.screen === "start" ? "" : header()) + body;
+  if (focus) {
+    var el = app.querySelector(".js-focus");
+    if (el) el.focus();
+  }
+}
+
+function isCorrect(q, v) { return q.kind === "spot" ? v === q.ai : v === q.answer; }
+
+function advance() {
+  if (S.i >= QUESTIONS.length - 1) { S.screen = "end"; }
+  else { S.i += 1; S.picked = null; S.revealed = false; }
+  window.scrollTo(0, 0);
+  render(S.screen === "end");
+  if (S.screen === "end" && S.results.filter(Boolean).length * 2 >= QUESTIONS.length) burst(70);
+}
+
+function pick(v) {
+  if (S.screen !== "q" || S.mode !== "solo" || S.revealed) return;
+  var q = QUESTIONS[S.i];
+  S.picked = v;
+  S.revealed = true;
+  S.results[S.i] = isCorrect(q, v);
+  render(true);
+  if (S.results[S.i]) burst(26);
+}
+
+app.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-act]");
+  if (!t) return;
+  var act = t.getAttribute("data-act"), v = t.getAttribute("data-v");
+  if (act === "start") {
+    QUESTIONS = buildGame();
+    S = { screen: "q", mode: v, i: 0, picked: null, revealed: false, results: [] };
+    window.scrollTo(0, 0);
+    render(S.mode === "host");
+  } else if (act === "menu") {
+    S = { screen: "start", mode: "solo", i: 0, picked: null, revealed: false, results: [] };
+    window.scrollTo(0, 0);
+    render(false);
+  } else if (act === "pick") {
+    var q = QUESTIONS[S.i];
+    pick(q.kind === "spot" ? v : parseInt(v, 10));
+  } else if (act === "reveal") {
+    S.revealed = true;
+    render(true);
+  } else if (act === "crowd") {
+    S.results[S.i] = v === "right";
+    if (v === "right") burst(26);
+    advance();
+  } else if (act === "next") {
+    advance();
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.screen !== "q" || S.mode !== "solo" || S.revealed) return;
+  var q = QUESTIONS[S.i], k = e.key.toLowerCase(), idx = -1;
+  if (k >= "a" && k <= "d") idx = k.charCodeAt(0) - 97;
+  else if (k >= "1" && k <= "4") idx = parseInt(k, 10) - 1;
+  if (idx < 0) return;
+  if (q.kind === "spot" && idx < 2) pick(idx === 0 ? "a" : "b");
+  else if (q.kind === "trivia" && idx < q.options.length) pick(idx);
+});
+
+render(false);
+</script>
+
+</body></html>
